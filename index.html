@@ -108,7 +108,7 @@
         }
 
         .menu { 
-            background: rgba(13, 14, 21, 0.96); 
+            background: #FFFFFF !important;
             backdrop-filter: blur(15px); 
             -webkit-backdrop-filter: blur(15px); 
             color: #fff; 
@@ -271,6 +271,12 @@
         .txt-complete { background: linear-gradient(90deg, var(--acc), var(--shuffle), var(--p), var(--new), var(--danger)); background-size: 400% 400%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 34px; font-weight: 900; text-align: center; margin-bottom: 12px; }
         .confirm-btn-grid { display: flex; gap: 8px; margin-top: 15px; width: 100%; }
         .confirm-btn { flex: 1; padding: 10px; border: none; border-radius: 7px; font-size: 14px; font-weight: bold; cursor: pointer; color: #fff; }
+           /* 全文字を黒色に統一 */
+* {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    text-shadow: none !important;
+}
     </style>
 </head>
 <body>
