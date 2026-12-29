@@ -346,7 +346,7 @@
             </div>
 
             <div id="add-bulk-container" class="hidden" style="width: 100%;">
-                <textarea id="bulk-import-area" placeholder="rational, 合理的な&#10;irrational, 非合理的な"></textarea>
+                <textarea id="bulk-import-area" placeholder="rational | 合理的な&#10;irrational | 非合理的な"></textarea>
                 <button class="main-btn btn-p" style="background:linear-gradient(135deg, #ff5500, #ff0055); margin-bottom: 8px;" onclick="saveBulkWords()">一括保存する</button> 
             </div>
         </div>
@@ -714,62 +714,67 @@
             showToast(`フォルダ「${name}」を作成！`);
         }
 
-        function saveWord() {
-            const en = document.getElementById("en-in").value.trim();
-            const ja = document.getElementById("ja-in").value.trim();
+        // 1件ずつ登録・AI一括登録で共通の登録・保存処理
+        function registerWords(entries) {
             let selectedPls = getSelectedOptions(document.getElementById("add-to-playlist"));
             if(selectedPls.length === 0) selectedPls = ["全て"];
             if(!selectedPls.includes("全て")) selectedPls.push("全て");
 
-            if(!en || !ja) { showToast("両方入力してください", true); return; }
-
-            data.words.unshift({
-                id: "w-" + Date.now() + Math.random(), en, ja, playlists: selectedPls,
+            const newWords = entries.map(({en, ja}) => ({
+                id: "w-" + Date.now() + Math.random(), en, ja, playlists: [...selectedPls],
                 status: "new", missCount: 0, lastTested: null, nextReview: null, interval: 0,
                 recentMissTimestamp: null, inRecentMissList: false
-            });
-            saveData();
+            }));
+            const previousWords = data.words;
+            // 1件ずつ順に登録した場合と同じく、最後の入力が一覧の先頭になる
+            data.words = newWords.reverse().concat(previousWords);
+            try {
+                saveData();
+            } catch(e) {
+                data.words = previousWords;
+                showToast("保存に失敗しました。端末の保存容量やブラウザの設定を確認してください", true);
+                return false;
+            }
+            return true;
+        }
+
+        function saveWord() {
+            const en = document.getElementById("en-in").value.trim();
+            const ja = document.getElementById("ja-in").value.trim();
+            if(!en || !ja) { showToast("両方入力してください", true); return; }
+            if(!registerWords([{en, ja}])) return;
             document.getElementById("en-in").value = ""; document.getElementById("ja-in").value = "";
             document.getElementById("en-in").focus();
             showToast("単語を登録しました！");
             updateUI();
         }
 
-function saveBulkWords() {
-            const text = document.getElementById("bulk-import-area").value;
-            let selectedPls = getSelectedOptions(document.getElementById("add-to-playlist"));
-            if(selectedPls.length === 0) selectedPls = ["全て"];
-            if(!selectedPls.includes("全て")) selectedPls.push("全て");
-            if(!text.trim()) return;
+        function saveBulkWords() {
+            const area = document.getElementById("bulk-import-area");
+            const text = area.value;
+            if(!text.trim()) { showToast("登録する内容を入力してください", true); return; }
 
             const lines = text.split('\n');
-            let successCount = 0;
-            lines.forEach(line => {
+            const entries = [];
+            const invalidLines = [];
+            lines.forEach((line, index) => {
                 if(!line.trim()) return;
-                
-                let parts = line.split('|'); 
-                if(parts.length >= 2) {
-                    const en = parts[0].trim(); 
-                    const ja = parts.slice(1).join('|').trim(); 
-                
-                    // enが空欄（スペースのみ等含む）でなければ登録に進む
-                    if(en !== "" && ja !== "") {
-                        data.words.unshift({
-                            id: "w-" + Date.now() + Math.random(), en, ja, playlists: [...selectedPls],
-                            status: "new", missCount: 0, lastTested: null, nextReview: null, interval: 0,
-                            recentMissTimestamp: null, inRecentMissList: false
-                        });
-                        successCount++;
-                    }
-                }
-            }); // lines.forEach の閉じ
-            
-            if(successCount > 0) {
-                saveData(); 
-                document.getElementById("bulk-import-area").value = "";
-                showToast(`${successCount}件一括登録成功`); 
-                updateUI();
+                // 半角・全角の縦棒のみを区切りとし、英文中のカンマは保持する
+                const separator = line.search(/[|｜]/);
+                const en = separator >= 0 ? line.slice(0, separator).trim() : "";
+                const ja = separator >= 0 ? line.slice(separator + 1).trim() : "";
+                if(!en || !ja) { invalidLines.push(index + 1); return; }
+                entries.push({en, ja});
+            });
+
+            if(invalidLines.length > 0) {
+                showToast(`${invalidLines.join("、")}行目：英文と日本語を縦棒（| または ｜）で区切ってください`, true);
+                return;
             }
+            if(entries.length === 0 || !registerWords(entries)) return;
+            area.value = "";
+            showToast(`${entries.length}件一括登録成功`);
+            updateUI();
         }
 
         let editingWordId = null;
