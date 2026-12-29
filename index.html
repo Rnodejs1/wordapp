@@ -271,6 +271,31 @@
         .txt-complete { background: linear-gradient(90deg, var(--acc), var(--shuffle), var(--p), var(--new), var(--danger)); background-size: 400% 400%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 34px; font-weight: 900; text-align: center; margin-bottom: 12px; }
         .confirm-btn-grid { display: flex; gap: 8px; margin-top: 15px; width: 100%; }
         .confirm-btn { flex: 1; padding: 10px; border: none; border-radius: 7px; font-size: 14px; font-weight: bold; cursor: pointer; color: #fff; }
+    /* 文字色を黒に統一 */
+body, body * {
+    color: #000000 !important;
+}
+
+/* 下部メニューの背景 */
+.menu {
+    background: var(--bg) !important;
+}
+
+/* サブタブの背景 */
+.sub-tabs {
+    background: var(--card-bg);
+}
+
+/* 不正解時の答えの背景 */
+.miss-ans-subtext {
+    background: var(--card-bg);
+}
+
+/* 背景画像・背景アニメーションを非表示 */
+.city-base-image,
+#highway-canvas {
+    display: none;
+}
     </style>
 </head>
 <body>
